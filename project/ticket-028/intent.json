@@ -1,0 +1,73 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-028",
+  "summary": "Bump wellmanifest/worktrees version to 0.5.5",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-028/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "VERSION"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "d1e94714f17d171235b4698c9972092e758d26aa",
+    "targetBranch": "main",
+    "outcome": "Bump wellmanifest/worktrees VERSION from 0.5.4 to 0.5.5.",
+    "nonGoals": [
+      "Do not modify worktree schemas or specification behavior beyond release version"
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Advance VERSION from 0.5.4 to 0.5.5 for accumulated conformance hardening and path-style improvements.",
+      "components": [
+        {
+          "name": "release-version",
+          "paths": [
+            "VERSION"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert commit to restore 0.5.4."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh --base origin/main",
+          "wellman check --root .",
+          "pytest -q"
+        ],
+        "evidence": "Governance gate, wellman check, and pytest pass."
+      }
+    ]
+  }
+}
