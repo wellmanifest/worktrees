@@ -67,7 +67,9 @@
           "wellmanifest_governance.py",
           "worktree-guard.yaml",
           ".gitattributes",
-          ".github/workflows/new-project-branch-hygiene.yml"
+          ".github/workflows/new-project-branch-hygiene.yml",
+          "docs/**",
+          "STANDARD.md"
         ]
       },
       "infrastructure": {
