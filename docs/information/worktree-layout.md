@@ -300,6 +300,50 @@ New delivery allocations after adopting v5. Historical versions remain immutable
 The [planner and inventory](../../operations/conformance.py), [schema](../../models/worktrees.schema.json) and [conformance tests](../../operations/conformance_test.py) implement this contract. The metadata source revision identifies the audited v4 baseline; this document and code form one v5 candidate until protected publication.
 
 <!-- docs:section limitations -->
+## Adopted tooling and hooks (v5.1)
+
+Any hook, wrapper or script installed into a shared Git location
+(`core.hooksPath`, `.git/hooks`, or an adopter-managed equivalent) MUST NOT embed an
+absolute path to a checkout, worktree or ticket directory.
+
+- At invocation time it MUST resolve its target from Git itself:
+  `git rev-parse --path-format=absolute --git-common-dir` for the primary checkout,
+  then `git rev-parse --show-toplevel` for the invoking checkout.
+- When no candidate exists it MUST fail soft: one diagnostic line on stderr, exit 0 for
+  advisory gates and exit 1 for mandatory gates. A missing target MUST NOT be reported
+  as a violation of the work being pushed.
+- Installers MUST write a versioned marker (`# <tool>-installer: vN`) and MUST replace a
+  previous generation of their own wrapper. A foreign hook is preserved as
+  `<hook>.previous` and executed first.
+
+Rationale: a `pre-push` hook installed from a worktree carried
+`exec "<primary>/.worktrees/ticket-1135--quality-gate/scripts/quality-gate.sh"`; removing
+that worktree (normal hygiene) would have failed **every** subsequent push. Version 5 said
+nothing about adopted tooling (`grep -i hook` had no hits).
+
+## Cleanup with recovery (v5.1)
+
+Cleanup of a registered worktree with dirty state MUST either refuse, reporting the
+offending paths, or persist a recovery artifact **before** removal, in the adopter's
+ignored recovery area, containing:
+
+- `git diff HEAD` — staged **and** unstaged changes relative to `HEAD`. A plain
+  `git diff` is not a valid dirty test and MUST NOT be used as one.
+- the inventory of untracked, non-ignored files.
+
+Removal with untracked files present additionally requires explicit operator intent
+(`--force`), because those files are inventoried, not copied. The artifact path MUST be
+reported so the work can be restored with `git apply`.
+
+Rationale: `git worktree remove` deletes the worktree index, so work that was only staged
+disappears while `git diff` reports nothing. The `merged-leftover` anomaly already required
+"no uncommitted" changes, but the contract did not say what an adopter must do **with** a
+dirty worktree, and no tooling enforced it.
+
+Conformance for both clauses is reported by `GOV-WORKTREE-TOOLING-005`: embedded
+worktree paths in a hook, a missing installer marker, and a dirty worktree without a
+recovery artifact.
+
 ## Limitations
 
 A merged standard does not establish adopter or production deployment. V4 worktrees remain legacy observations and are not automatically moved.
