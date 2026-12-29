@@ -1,0 +1,142 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-worktrees",
+  "repository": "https://github.com/wellmanifest/worktrees",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "worktrees_plan",
+      "name": "worktrees_plan",
+      "uri": "proc://wellmanifest-worktrees/layout/plan/v1",
+      "desc": "Plan a canonical v5 worktree layout record without touching disk.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/conformance.py:plan",
+      "tags": ["worktrees", "layout", "plan"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repository", "repository_name", "ticket", "slug", "primary_checkout"],
+        "properties": {
+          "repository": {"type": "string"},
+          "repository_name": {"type": "string"},
+          "ticket": {"type": "string"},
+          "slug": {"type": "string"},
+          "primary_checkout": {"type": "string"},
+          "path_style": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "worktrees_classify_path",
+      "name": "worktrees_classify_path",
+      "uri": "proc://wellmanifest-worktrees/layout/classify-path/v1",
+      "desc": "Classify a worktree path against canonical v5 placement rules.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/conformance.py:classify_path",
+      "tags": ["worktrees", "layout", "classify"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "primary_checkout", "repository_name"],
+        "properties": {
+          "path": {"type": "string"},
+          "primary_checkout": {"type": "string"},
+          "repository_name": {"type": "string"},
+          "branch": {"type": ["string", "null"]},
+          "path_style": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "worktrees_parse_porcelain",
+      "name": "worktrees_parse_porcelain",
+      "uri": "proc://wellmanifest-worktrees/git/parse-porcelain/v1",
+      "desc": "Parse git worktree list --porcelain output into structured entries.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/conformance.py:parse_worktree_porcelain",
+      "tags": ["worktrees", "git", "parse"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["raw"],
+        "properties": {
+          "raw": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "array"
+      }
+    },
+    {
+      "id": "worktrees_inventory",
+      "name": "worktrees_inventory",
+      "uri": "proc://wellmanifest-worktrees/inventory/build/v1",
+      "desc": "Build a worktrees inventory record from parsed git registrations.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/conformance.py:inventory",
+      "tags": ["worktrees", "inventory", "build"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repository", "repository_name", "primary_checkout", "registered"],
+        "properties": {
+          "repository": {"type": "string"},
+          "repository_name": {"type": "string"},
+          "primary_checkout": {"type": "string"},
+          "registered": {"type": "array", "items": {"type": "object"}},
+          "path_style": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "worktrees_validate_inventory",
+      "name": "worktrees_validate_inventory",
+      "uri": "proc://wellmanifest-worktrees/inventory/validate/v1",
+      "desc": "Validate a worktrees inventory record fail-closed.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/conformance.py:validate_inventory",
+      "tags": ["worktrees", "inventory", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["record"],
+        "properties": {
+          "record": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "array"
+      }
+    },
+    {
+      "id": "worktrees_strict_json_loads",
+      "name": "worktrees_strict_json_loads",
+      "uri": "proc://wellmanifest-worktrees/json/strict-loads/v1",
+      "desc": "Parse JSON strictly rejecting duplicate keys and non-finite numbers.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/conformance.py:strict_json_loads",
+      "tags": ["worktrees", "json", "strict"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text"],
+        "properties": {
+          "text": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}
