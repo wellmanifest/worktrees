@@ -27,7 +27,42 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "kind",
+          "repository",
+          "repositoryName",
+          "ticket",
+          "slug",
+          "branch",
+          "pathStyle",
+          "primaryCheckout",
+          "worktreesRoot",
+          "worktreePath",
+          "leaseRoot",
+          "leasePath",
+          "linkMode",
+          "minimumGitVersion"
+        ],
+        "properties": {
+          "schema": {"type": "string", "const": "wellmanifest.worktrees/v5"},
+          "kind": {"type": "string", "const": "layout-record"},
+          "repository": {"type": "string", "minLength": 1},
+          "repositoryName": {"type": "string", "minLength": 1},
+          "ticket": {"type": "string", "minLength": 1},
+          "slug": {"type": "string", "minLength": 1},
+          "branch": {"type": "string", "minLength": 1},
+          "pathStyle": {"type": "string", "minLength": 1},
+          "primaryCheckout": {"type": "string", "minLength": 1},
+          "worktreesRoot": {"type": "string", "minLength": 1},
+          "worktreePath": {"type": "string", "minLength": 1},
+          "leaseRoot": {"type": "string", "minLength": 1},
+          "leasePath": {"type": "string", "minLength": 1},
+          "linkMode": {"type": "string", "const": "relative"},
+          "minimumGitVersion": {"type": "string", "minLength": 1}
+        }
       }
     },
     {
@@ -51,7 +86,44 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "branch",
+          "classification",
+          "layoutVersion",
+          "ticket",
+          "slug",
+          "anomalies"
+        ],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "branch": {"type": ["string", "null"]},
+          "classification": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "canonical-v5",
+              "legacy-v4",
+              "legacy-v3",
+              "legacy-v2",
+              "legacy-v1",
+              "system-temp",
+              "unknown"
+            ]
+          },
+          "layoutVersion": {
+            "type": ["string", "null"],
+            "enum": ["v5", "v4", "v3", "v2", "v1", null]
+          },
+          "ticket": {"type": ["string", "null"]},
+          "slug": {"type": ["string", "null"]},
+          "anomalies": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1}
+          }
+        }
       }
     },
     {
@@ -71,7 +143,29 @@
         }
       },
       "outputSchema": {
-        "type": "array"
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "head",
+            "branch",
+            "bare",
+            "detached",
+            "locked",
+            "prunable"
+          ],
+          "properties": {
+            "path": {"type": "string", "minLength": 1},
+            "head": {"type": ["string", "null"]},
+            "branch": {"type": ["string", "null"]},
+            "bare": {"type": "boolean"},
+            "detached": {"type": "boolean"},
+            "locked": {"type": "boolean"},
+            "prunable": {"type": "boolean"}
+          }
+        }
       }
     },
     {
@@ -95,7 +189,97 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "kind",
+          "repository",
+          "repositoryName",
+          "pathStyle",
+          "primaryCheckout",
+          "readOnly",
+          "entries",
+          "summary"
+        ],
+        "properties": {
+          "schema": {"type": "string", "const": "wellmanifest.worktrees/v5"},
+          "kind": {"type": "string", "const": "inventory-record"},
+          "repository": {"type": "string", "minLength": 1},
+          "repositoryName": {"type": "string", "minLength": 1},
+          "pathStyle": {"type": "string", "minLength": 1},
+          "primaryCheckout": {"type": "string", "minLength": 1},
+          "readOnly": {"type": "boolean", "const": true},
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "branch",
+                "classification",
+                "layoutVersion",
+                "ticket",
+                "slug",
+                "anomalies",
+                "head",
+                "bare",
+                "detached",
+                "locked",
+                "prunable"
+              ],
+              "properties": {
+                "path": {"type": "string", "minLength": 1},
+                "branch": {"type": ["string", "null"]},
+                "classification": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "canonical-v5",
+                    "legacy-v4",
+                    "legacy-v3",
+                    "legacy-v2",
+                    "legacy-v1",
+                    "system-temp",
+                    "unknown"
+                  ]
+                },
+                "layoutVersion": {
+                  "type": ["string", "null"],
+                  "enum": ["v5", "v4", "v3", "v2", "v1", null]
+                },
+                "ticket": {"type": ["string", "null"]},
+                "slug": {"type": ["string", "null"]},
+                "anomalies": {
+                  "type": "array",
+                  "items": {"type": "string", "minLength": 1}
+                },
+                "head": {"type": ["string", "null"]},
+                "bare": {"type": "boolean"},
+                "detached": {"type": "boolean"},
+                "locked": {"type": "boolean"},
+                "prunable": {"type": "boolean"}
+              }
+            }
+          },
+          "summary": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["total", "classifications", "anomalies"],
+            "properties": {
+              "total": {"type": "integer", "minimum": 0},
+              "classifications": {
+                "type": "object",
+                "additionalProperties": {"type": "integer", "minimum": 0}
+              },
+              "anomalies": {
+                "type": "object",
+                "additionalProperties": {"type": "integer", "minimum": 0}
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -115,7 +299,8 @@
         }
       },
       "outputSchema": {
-        "type": "array"
+        "type": "array",
+        "items": {"type": "string", "minLength": 1}
       }
     },
     {
@@ -135,7 +320,10 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": {
+          "type": ["string", "number", "boolean", "null", "object", "array"]
+        }
       }
     }
   ]
